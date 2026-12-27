@@ -112,10 +112,14 @@ void main() {
     dot(n, ${glsl(MATHEMATICA_LIGHTS[0])}),
     dot(n, ${glsl(MATHEMATICA_LIGHTS[1])}),
     dot(n, ${glsl(MATHEMATICA_LIGHTS[2])}));
-  // No need to look up shadows on sides that face away from a light
-  c.r = c.r > 0.0 ? c.r * SHADOW(0) : 0.0;
-  c.g = c.g > 0.0 ? c.g * SHADOW(1) : 0.0;
-  c.b = c.b > 0.0 ? c.b * SHADOW(2) : 0.0;
+  c = max(c, 0.0);
+  // Shadows darken without changing the hue, which tells the direction of the face.
+  // No need to look them up on sides that face away from a light
+  vec3 part = c * vec3(0.299, 0.587, 0.114), lit = part;
+  if (c.r > 0.0) lit.r *= SHADOW(0);
+  if (c.g > 0.0) lit.g *= SHADOW(1);
+  if (c.b > 0.0) lit.b *= SHADOW(2);
+  c *= dot(lit, vec3(1.0)) / max(dot(part, vec3(1.0)), 1e-4);
   c = mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), c, 0.85);
   gl_FragColor = finish(muteInside(mix(c, vec3(1.0), 0.12)));
 }`
