@@ -1,5 +1,7 @@
 # Geometric Sculpture Designer
 
+![The same three designs twice, roses, flowers and interlaced bands: colored by direction above, as thick white sculptures below](docs/samples.png)
+
 Design **geometric sculptures** with polyhedral symmetry in your browser. Draw one piece; it is repeated around a Platonic solid.
 
 **<https://monman53.github.io/geometric-sculpture-designer/>**
@@ -7,8 +9,6 @@ Design **geometric sculptures** with polyhedral symmetry in your browser. Draw o
 ![Geometric Sculpture Designer: the sculpture on the left, the piece being edited on the right](docs/screenshot.png)
 
 The shapes are related to modular origami, kusudama, slide-together paper constructions and modular lampshades: many copies of one piece that meet, overlap and pass through each other.
-
-![Four thick white sculptures, each seen along an axis of 5-fold symmetry](docs/samples.png)
 
 ## Features
 
