@@ -20,6 +20,7 @@ function placeMenu() {
     <button title="Put rotation, position and zoom of both panes back" @click="viewResets++">Reset view</button>
     <button ref="button" popovertarget="view-menu" title="What the preview shows">View ▾</button>
     <div id="view-menu" ref="menu" popover @beforetoggle="placeMenu">
+      <label title="Pauses while you drag or edit"><input v-model="view.autoRotate" type="checkbox" /> Auto rotate</label>
       <label><input v-model="view.shadow" type="checkbox" /> Shadow</label>
       <label><input v-model="view.outline" type="checkbox" /> Outline</label>
       <label title="Edges of the solid"><input v-model="view.base" type="checkbox" /> Base</label>

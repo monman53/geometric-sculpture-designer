@@ -27,6 +27,7 @@ export const view = reactive({
   customColor: '#d8d8d8',
   autoFocus: true, // focus colors while editing
   camera: 'orthographic' as CameraType,
+  autoRotate: false,
   shadow: false,
   outline: true,
   base: true,
@@ -71,7 +72,7 @@ function applySettings(v: any) {
   if (COLOR_MODES.includes(v.color)) view.color = v.color
   if (['perspective', 'orthographic'].includes(v.camera)) view.camera = v.camera
   if (/^#[0-9a-f]{6}$/i.test(v.customColor)) view.customColor = v.customColor
-  for (const k of ['autoFocus', 'thick', 'shadow', 'outline', 'base', 'points', 'snap'] as const) if (typeof v[k] === 'boolean') view[k] = v[k]
+  for (const k of ['autoFocus', 'autoRotate', 'thick', 'shadow', 'outline', 'base', 'points', 'snap'] as const) if (typeof v[k] === 'boolean') view[k] = v[k]
   for (const k of ['edge', 'thickness', 'joint'] as const) if (inRange(k, v[k])) view[k] = v[k]
 }
 
@@ -143,10 +144,10 @@ export const preview = shallowRef<{ image(): Promise<Blob>; viewpoint(): Viewpoi
 export const viewpoint = shallowRef<Viewpoint>()
 
 export function sharedState(): Shared {
-  const { color, customColor, camera, shadow, outline, base, thick, edge, thickness, joint } = view
+  const { color, customColor, camera, autoRotate, shadow, outline, base, thick, edge, thickness, joint } = view
   return {
     doc, viewpoint: preview.value?.viewpoint(),
-    settings: { color, customColor, camera, shadow, outline, base, thick, edge, thickness, joint },
+    settings: { color, customColor, camera, autoRotate, shadow, outline, base, thick, edge, thickness, joint },
   }
 }
 

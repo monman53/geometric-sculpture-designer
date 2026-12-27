@@ -69,7 +69,7 @@ export function encode({ doc, settings: s, viewpoint }: Shared): string {
   w.uint(FORMAT)
   w.uint(SOLIDS.indexOf(doc.solid))
   w.uint(Math.max(0, COLORS.indexOf(s.color as string)))
-  w.flags(doc.symmetry === 'mirror', s.camera === 'perspective', s.shadow, s.outline, s.base, s.thick, sized)
+  w.flags(doc.symmetry === 'mirror', s.camera === 'perspective', s.shadow, s.outline, s.base, s.thick, sized, s.autoRotate)
   if (s.color === 'custom') w.uint(parseInt(String(s.customColor).slice(1), 16) || 0)
   if (sized) SIZES.forEach(d => w.num(size(d), SIZE))
   w.uint(viewpoint ? Math.round(viewpoint.zoom * ZOOM) : 0)
@@ -103,8 +103,8 @@ export function decode(text: string): Shared | undefined {
     const r = new Reader(Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))
     if (r.uint() !== FORMAT) return
     const solid = SOLIDS[r.uint()], color = COLORS[r.uint()]
-    const [mirror, perspective, shadow, outline, base, thick, sized] = r.flags(7)
-    const settings: Record<string, unknown> = { color, camera: perspective ? 'perspective' : 'orthographic', shadow, outline, base, thick }
+    const [mirror, perspective, shadow, outline, base, thick, sized, autoRotate] = r.flags(8)
+    const settings: Record<string, unknown> = { color, camera: perspective ? 'perspective' : 'orthographic', shadow, outline, base, thick, autoRotate }
     if (color === 'custom') settings.customColor = `#${r.uint().toString(16).padStart(6, '0')}`
     for (const [k, usual] of SIZES) settings[k] = sized ? r.num(SIZE) : usual
     const zoom = r.uint() / ZOOM

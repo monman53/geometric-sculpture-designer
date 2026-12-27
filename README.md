@@ -16,6 +16,7 @@ The shapes are related to modular origami, kusudama, slide-together paper constr
 - Bezier and straight outlines: add, split, cut and join points
 - Curved pieces: drag points in the 3D view to raise or lower them
 - Random designs
+- Auto rotate
 - Several color schemes, including a lamp lit from inside
 - STL export for 3D printing, with adjustable size, thickness and joints
 - SVG export of flat pieces

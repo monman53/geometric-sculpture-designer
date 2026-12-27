@@ -6,7 +6,7 @@ import { type SolidId, getSolid } from './geometry/solids'
 import { type Shared, decode, encode, parse, toFile } from './share'
 import { COLOR_MODES } from './useDesign'
 
-const settings = { color: 'custom', customColor: '#00a0ff', camera: 'perspective', shadow: true, outline: false, base: false, thick: true, edge: 80, thickness: 6.6, joint: 0 }
+const settings = { color: 'custom', customColor: '#00a0ff', camera: 'perspective', autoRotate: true, shadow: true, outline: false, base: false, thick: true, edge: 80, thickness: 6.6, joint: 0 }
 const sample = (): Shared => ({
   doc: { version: 1, solid: 'dodeca', symmetry: 'rotation', parts: [samplePart(5)] },
   settings: { ...settings }, viewpoint: { turn: [0.1, -0.7, 0.1, -0.7], zoom: 1.5 },
@@ -71,4 +71,10 @@ it('a file brings everything back exactly, others are rejected', () => {
 
 it('every color survives a link', () => {
   for (const color of COLOR_MODES) expect(decode(encode({ ...sample(), settings: { color } }))!.settings.color).toBe(color)
+})
+
+it('links made before there was auto rotate still open', () => {
+  const back = decode('AQMEZv_BAoB9qAoAAAEJAAC262cP7dEc0LUn2YgDhQ-FD8AMAPHgYqSLIA-L8Anwyw2WYq8TrxPgKwA')!
+  expect(back.settings).toEqual({ ...settings, autoRotate: false })
+  expect(back.doc.parts[0].paths[0].nodes.length).toBe(sample().doc.parts[0].paths[0].nodes.length)
 })

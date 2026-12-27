@@ -103,11 +103,23 @@ function updateFocus() {
   ghost.material.depthWrite = faded < 0.5
 }
 
+// Turning by itself. Still while a point is about to be used, or anything is edited
+const spinning = computed(() => view.autoRotate && !hovered.value && !editing.value)
+let spunAt = 0
+function spin() {
+  const now = performance.now(), wait = now - spunAt
+  spunAt = now
+  if (!spinning.value || pointers.size || raise) return
+  // A long wait is a pause that has just ended. Once around in 30 seconds
+  turn(wait > 200 ? 1e-6 : (wait / 30000) * 2 * Math.PI / TURN, 0)
+}
+
 function draw() {
   if (frame) return
   frame = requestAnimationFrame(() => {
     frame = 0
     fade()
+    spin()
     renderer?.render(scene, camera())
     locateHandles()
   })
@@ -281,9 +293,11 @@ function image(): Promise<Blob> {
   return new Promise((done, fail) => canvas.toBlob(b => (b ? done(b) : fail(new Error('no picture'))), 'image/png'))
 }
 
+const TURN = 0.008 // radians per pixel
+
 /** Rotate about the screen axes, so there are no poles to get stuck at. */
 function turn(dx: number, dy: number) {
-  const angle = Math.hypot(dx, dy) * 0.008
+  const angle = Math.hypot(dx, dy) * TURN
   if (!angle) return
   const axis = new Vector3(dy, dx, 0).normalize()
   model.quaternion.premultiply(new Quaternion().setFromAxisAngle(axis, angle)).normalize()
@@ -495,6 +509,7 @@ function onMove(e: PointerEvent) {
 function onUp(e: PointerEvent) {
   if (raise?.id === e.pointerId) endRaise()
   pointers.delete(e.pointerId)
+  draw() // goes on turning by itself
 }
 const onWheel = (e: WheelEvent) => setZoom(zoom * Math.exp(-e.deltaY * 0.001), screen(e))
 
@@ -531,7 +546,7 @@ onMounted(() => {
   }, { immediate: true })
   preview.value = { image, viewpoint: () => ({ turn: model.quaternion.toArray() as [number, number, number, number], zoom }) }
   watch(() => [view.camera, view.points], draw)
-  watch(editing, draw)
+  watch([editing, spinning], draw)
   watch(() => view.outline, on => { outline.visible = on; draw() }, { immediate: true })
   watch(() => view.base, on => { edges.visible = on; draw() }, { immediate: true })
 })
