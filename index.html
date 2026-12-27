@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <title>Geometric Sculpture Designer – Modular Origami and Polyhedral Shapes</title>
+    <meta name="description" content="Design geometric sculptures with polyhedral symmetry in your browser. Draw one piece, see it repeated around a Platonic solid like modular origami or kusudama, and export STL for 3D printing." />
+    <meta name="author" content="monman53" />
+    <link rel="canonical" href="https://monman53.github.io/geometric-sculpture-designer/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Geometric Sculpture Designer" />
+    <meta property="og:title" content="Geometric Sculpture Designer – Modular Origami and Polyhedral Shapes" />
+    <meta property="og:description" content="Design geometric sculptures with polyhedral symmetry in your browser. Draw one piece, see it repeated around a Platonic solid like modular origami or kusudama, and export STL for 3D printing." />
+    <meta property="og:url" content="https://monman53.github.io/geometric-sculpture-designer/" />
+    <meta property="og:image" content="https://monman53.github.io/geometric-sculpture-designer/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Three white geometric sculptures made of repeated curved bands and petals" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Geometric Sculpture Designer",
+        "url": "https://monman53.github.io/geometric-sculpture-designer/",
+        "image": "https://monman53.github.io/geometric-sculpture-designer/og.png",
+        "description": "Design geometric sculptures with polyhedral symmetry in your browser. Draw one piece, see it repeated around a Platonic solid like modular origami or kusudama, and export STL for 3D printing.",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript and WebGL",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "monman53",
+          "url": "https://github.com/monman53"
+        },
+        "license": "https://opensource.org/license/mit",
+        "keywords": "geometric sculpture, modular origami, kusudama, slide-together, polyhedral symmetry, Platonic solids, lampshade, papercraft, 3D printing"
+      }
+    </script>
+
+    <!-- Google Analytics (production host only) -->
+    <script>
+      if (location.hostname === 'monman53.github.io') {
+        var gaScript = document.createElement('script');
+        gaScript.async = true;
+        gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-E9ZG1KHTVT';
+        document.head.appendChild(gaScript);
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-E9ZG1KHTVT');
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>
+      <h1>Geometric Sculpture Designer</h1>
+      <p>Design geometric sculptures with polyhedral symmetry: draw one piece and it is repeated around a Platonic solid, like modular origami, kusudama or a modular lampshade. This tool needs JavaScript and WebGL.</p>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
