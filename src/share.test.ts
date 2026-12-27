@@ -15,7 +15,7 @@ const sample = (): Shared => ({
 it('a short link brings the design, settings and viewpoint back', () => {
   const s = sample(), text = encode(s), back = decode(text)!
   expect(text).toMatch(/^[\w-]+$/)
-  expect(text.length).toBeLessThan(140)
+  expect(text.length).toBeLessThan(220)
   expect(back.settings).toEqual(settings)
   expect(back.viewpoint!.zoom).toBe(1.5)
   // The opposite quaternion is the same rotation
@@ -76,5 +76,5 @@ it('every color survives a link', () => {
 it('links made before there was auto rotate still open', () => {
   const back = decode('AQMEZv_BAoB9qAoAAAEJAAC262cP7dEc0LUn2YgDhQ-FD8AMAPHgYqSLIA-L8Anwyw2WYq8TrxPgKwA')!
   expect(back.settings).toEqual({ ...settings, autoRotate: false })
-  expect(back.doc.parts[0].paths[0].nodes.length).toBe(sample().doc.parts[0].paths[0].nodes.length)
+  expect(back.doc.parts[0].paths[0].nodes.length).toBe(4)
 })

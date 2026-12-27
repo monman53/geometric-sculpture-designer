@@ -20,16 +20,42 @@ const withHeights = (path: Path, height: (n: PathNode, i: number) => number): Pa
   }),
 })
 
-/** Starting design: crescents from corner to corner, with the inner side raised. */
+// One looped petal. Points and handles as [out, along]: out from the centre of the face, 1 at the
+// middle of the edge, and along the edge. Then the height
+type Petal = [p: Vec2, h: number, into?: Vec2, out?: Vec2][]
+const LOOP: Petal[] = [
+  [
+    [[1, 0], 0],
+    [[0.507, 0.351], 0.356, [0.743, 0.358], [0.271, 0.344]],
+    [[0.054, -0.028], 0.117, [0.085, 0.134], [0.03, -0.153]],
+    [[0.374, -0.333], 0.342, [0.192, -0.339], [0.638, -0.324]],
+  ],
+  [
+    [[0.749, 0], 0.094],
+    [[0.496, 0.179], 0.227, [0.617, 0.183], [0.375, 0.175]],
+    [[0.262, -0.016], 0.154, [0.279, 0.068], [0.25, -0.075]],
+    [[0.427, -0.173], 0.22, [0.334, -0.176], [0.563, -0.168]],
+  ],
+]
+
+/** Starting design: flowers of looped petals, which meet those of the next face at the edge. */
 export function samplePart(sides: number): Part {
   const [a, b] = facePolygon(sides)
   const m: Vec2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] // the centre is at the origin
-  const inward = (k: number): Vec2 => [m[0] * (1 - k), m[1] * (1 - k)]
-  const path: Path = {
-    closed: true,
-    nodes: [{ p: a }, { p: inward(0.42), h: 0.08 }, { p: b }, { p: inward(0.8), h: 0.28 }],
+  // Fewer petals have to be slimmer, to leave the openings between them
+  const width = { 3: 0.7, 4: 0.8 }[sides] ?? 1
+  const at = ([out, along]: Vec2): Vec2 => [
+    m[0] * out + (b[0] - a[0]) * along * width, m[1] * out + (b[1] - a[1]) * along * width,
+  ]
+  return {
+    faceType: 0,
+    paths: LOOP.map(petal => ({
+      closed: true,
+      nodes: petal.map(([p, h, into, out]) => ({
+        p: at(p), ...(into && { in: at(into) }), ...(out && { out: at(out) }), ...(h && { h }),
+      })),
+    })),
   }
-  return { faceType: 0, paths: makeSmooth([path], [{ path: 0, node: 1 }, { path: 0, node: 3 }]) }
 }
 
 export function randomPart(solid: Solid, symmetry: SymmetryId, rnd: () => number = Math.random): Part {

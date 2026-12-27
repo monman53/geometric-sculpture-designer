@@ -29,13 +29,13 @@ export const view = reactive({
   camera: 'orthographic' as CameraType,
   autoRotate: false,
   shadow: false,
-  outline: true,
+  outline: false,
   base: true,
   points: true, // height points in the preview
   snap: true,
-  thick: false, // show the thickness in the preview
+  thick: true, // show the thickness in the preview
   edge: 50, // mm, like the next two
-  thickness: 2,
+  thickness: 3,
   joint: 5, // diameter of the balls where pieces meet at a point
 })
 
@@ -63,7 +63,9 @@ let shelf: Record<number, Part[]> = {}
 // ---- Autosave ----
 
 const KEY = 'polyhedra-designer' // the first name of the project; renaming it would lose saved designs
-const DEFAULTS = 2
+const DEFAULTS = 3
+// Settings are saved also when nobody chose them: these values are from before the defaults changed
+const FORMER: Record<string, unknown> = { outline: true, thick: false, thickness: 2 }
 
 // While looking at a design from a link, until it is changed: the own one stays saved
 let visiting = false
@@ -82,8 +84,10 @@ function load() {
     if (!saved) return
     if (isDoc(saved.doc)) Object.assign(doc, { ...saved.doc, parts: cleanParts(saved.doc.parts) })
     for (const n of [3, 4, 5]) if (isParts(saved.shelf?.[n])) shelf[n] = cleanParts(saved.shelf[n])
-    // Data without the mark is from when Focus was the default, and saved unasked
-    applySettings({ ...saved.settings, ...(saved.defaults !== DEFAULTS && { color: undefined }) })
+    const settings = { ...saved.settings }
+    if (!saved.defaults) delete settings.color // from when it was Focus
+    if (saved.defaults !== DEFAULTS) for (const k in FORMER) if (settings[k] === FORMER[k]) delete settings[k]
+    applySettings(settings)
   } catch { /* storage unavailable or damaged: start with the defaults */ }
 }
 

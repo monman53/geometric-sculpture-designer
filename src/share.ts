@@ -19,6 +19,7 @@ const COLORS = ['mathematica', 'focus', 'lamp', 'faces', 'custom', 'opaque']
 const FORMAT = 1
 // Steps per unit. Points are fine enough for pieces that touch to keep touching
 const POINT = 1e6, HANDLE = 1e4, HEIGHT = 1e4, ANGLE = 1e4, SIZE = 100, TURN = 8000, ZOOM = 100
+// Left out of the link when all are at these, which are part of the format as well
 const SIZES = [['edge', 50], ['thickness', 2], ['joint', 5]] as const
 
 class Writer {
