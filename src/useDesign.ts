@@ -38,6 +38,9 @@ export const view = reactive({
   joint: 5, // diameter of the balls where pieces meet at a point
 })
 
+/** The export dialog is open. */
+export const exporting = ref(false)
+
 /** Counts up to put the viewpoints of both panes back. */
 export const viewResets = ref(0)
 

@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { getSolid } from '../geometry/solids'
 import { isRaised } from '../geometry/surface'
 import { faceTemplate, templateSvg } from '../geometry/template'
 import { buildPrint, toStl } from '../geometry/thick'
-import ShareDialog from './ShareDialog.vue'
 import { parse, toFile } from '../share'
-import { RANGES, doc, inRange, openShared, sharedState, sides, sizesValid, view } from '../useDesign'
+import { RANGES, doc, exporting, inRange, openShared, sharedState, sides, sizesValid, view } from '../useDesign'
 
 const raised = computed(() => isRaised(doc.parts[0]))
 const template = computed(() => faceTemplate(doc.parts[0].paths, sides.value, doc.symmetry))
@@ -36,8 +35,13 @@ async function importFile() {
   const shared = file.size < 1e6 ? parse(await file.text()) : undefined
   picker.value!.value = '' // so that the same file can be chosen again
   if (shared) openShared(shared)
-  await nextTick() // changing the design clears the message
-  result.value = shared ? '' : 'not a design file'
+  else alert('Not a design file')
+}
+
+const dialog = ref<HTMLDialogElement>()
+function open() {
+  exporting.value = true // the preview shows what will be printed
+  dialog.value!.showModal()
 }
 
 const busy = ref(false)
@@ -75,45 +79,54 @@ async function exportStl() {
 </script>
 
 <template>
-  <div class="export">
-    <label>Edge
-      <input v-model.number="view.edge" type="number" :class="{ bad: !inRange('edge', view.edge) }" :min="RANGES.edge[0]" :max="RANGES.edge[1]" /> mm
-    </label>
-    <label title="Show the thickness and joints of the printed object">
-      <input v-model="view.thick" type="checkbox" /> Thick
-    </label>
-    <label>
-      <input v-model.number="view.thickness" type="range" aria-label="Thickness in mm" :min="RANGES.thickness[0]" :max="RANGES.thickness[1]" step="0.2" @input="view.thick = true" />
-      <output>{{ view.thickness.toFixed(1) }} mm</output>
-    </label>
-    <label title="Diameter of the balls that hold pieces together where they only meet at a point, 0 for none">Joint
-      <input v-model.number="view.joint" type="number" :class="{ bad: !inRange('joint', view.joint) }" :min="RANGES.joint[0]" :max="RANGES.joint[1]" /> mm
-    </label>
-    <button :disabled="!drawn || !sizesValid || busy" title="The whole object with its thickness, merged for 3D printing" @click="exportStl">Export STL</button>
-    <button :disabled="!drawn || raised || !sizesValid" :title="raised ? 'Only for flat designs' : `Cutting template of one face in real size: ${cutting}`" @click="exportSvg">Export SVG</button>
-    <button title="Save the design with its looks as a file, to import it again" @click="exportFile">Export JSON</button>
+  <div class="files">
+    <button title="STL, SVG or JSON" @click="open">Export</button>
     <button title="Open an exported JSON file" @click="picker!.click()">Import</button>
     <input ref="picker" type="file" accept=".json,application/json" hidden @change="importFile" />
-    <ShareDialog />
-    <span>{{ result || (drawn && !raised ? cutting : '') }}</span>
   </div>
+  <dialog ref="dialog" class="side" aria-label="Export" @close="exporting = false" @click.self="dialog!.close()">
+    <div class="sheet">
+      <section>
+        <h2>STL</h2>
+        <p>The whole object with its thickness, for 3D printing</p>
+        <label>Edge
+          <span><input v-model.number="view.edge" type="number" :class="{ bad: !inRange('edge', view.edge) }" :min="RANGES.edge[0]" :max="RANGES.edge[1]" /> mm</span>
+        </label>
+        <label>Thickness
+          <span><input v-model.number="view.thickness" type="number" step="0.2" :class="{ bad: !inRange('thickness', view.thickness) }" :min="RANGES.thickness[0]" :max="RANGES.thickness[1]" /> mm</span>
+        </label>
+        <label title="Diameter of the balls that hold pieces together where they only meet at a point, 0 for none">Joint
+          <span><input v-model.number="view.joint" type="number" :class="{ bad: !inRange('joint', view.joint) }" :min="RANGES.joint[0]" :max="RANGES.joint[1]" /> mm</span>
+        </label>
+        <nav><button :disabled="!drawn || !sizesValid || busy" @click="exportStl">Export STL</button> <output>{{ result }}</output></nav>
+      </section>
+      <section>
+        <h2>SVG</h2>
+        <p>{{ raised ? 'Cutting template, only for flat designs' : `Cutting template of one face in real size: ${cutting}` }}</p>
+        <nav><button :disabled="!drawn || raised || !sizesValid" @click="exportSvg">Export SVG</button></nav>
+      </section>
+      <section>
+        <h2>JSON</h2>
+        <p>The design with its looks, to import it again</p>
+        <nav><button @click="exportFile">Export JSON</button><button class="close" @click="dialog!.close()">Close</button></nav>
+      </section>
+    </div>
+  </dialog>
 </template>
 
 <style scoped>
-.export { flex-wrap: wrap; }
+.files { display: flex; gap: 6px; margin-left: auto; }
+/* Over the editor, so that the preview stays in sight */
+.side { margin: auto 24px auto auto; }
+.side::backdrop { background: none; }
+section { display: grid; gap: 8px; }
+section + section { border-top: 1px solid var(--line); padding-top: 12px; }
+h2 { font-size: inherit; }
+p, label, output { color: var(--muted); }
+label { display: flex; justify-content: space-between; align-items: center; }
+nav { display: flex; align-items: center; gap: 8px; }
+.close { margin-left: auto; }
+input { width: 70px; }
 .bad { outline: 1px solid var(--fg); }
-.export, label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
-input, button {
-  font: inherit; color: var(--fg); background: var(--bg);
-  border: 1px solid var(--line); border-radius: 3px; padding: 3px 6px;
-}
-input { accent-color: var(--fg); }
-input[type='number'] { width: 60px; }
-input[type='range'] { width: 110px; padding: 0; }
-output { width: 52px; }
-/* A fixed width: the header must not wrap differently, and move the panes, while editing */
-span { width: 170px; white-space: nowrap; }
-button { cursor: pointer; }
-button:hover:enabled { border-color: var(--muted); }
-button:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 700px) { .side { margin: auto auto 12px; } }
 </style>

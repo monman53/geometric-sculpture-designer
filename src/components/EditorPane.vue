@@ -471,18 +471,10 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .editor { position: relative; display: flex; flex-direction: column; }
-.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 8px 12px; }
-.tools i { width: 8px; }
+.tools i { flex: none; width: 8px; }
 .tools label { display: flex; align-items: center; gap: 6px; margin-left: 8px; color: var(--muted); }
-.tools input { accent-color: var(--fg); }
 .tools input[type='range'] { width: 110px; }
 .tools output { width: 38px; }
-button {
-  font: inherit; color: var(--fg); background: none; cursor: pointer;
-  border: 1px solid var(--line); border-radius: 3px; padding: 2px 8px;
-}
-button:hover:enabled { border-color: var(--muted); }
-button:disabled { color: var(--muted); opacity: 0.5; cursor: default; }
 button.on { color: var(--bg); background: var(--fg); border-color: var(--fg); }
 svg { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; user-select: none; }
 svg.pen { cursor: crosshair; }
@@ -501,5 +493,4 @@ svg.pen { cursor: crosshair; }
 .node { fill: var(--bg); stroke: var(--fg); }
 .node.selected { fill: var(--fg); }
 .marquee { fill: var(--fg); fill-opacity: 0.06; stroke: var(--muted); }
-.hint { position: absolute; bottom: 8px; left: 12px; right: 12px; color: var(--muted); pointer-events: none; }
 </style>

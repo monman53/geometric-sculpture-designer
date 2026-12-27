@@ -15,7 +15,8 @@ import { place, placements } from '../geometry/symmetry'
 import { thickPiece } from '../geometry/thick'
 import { type Vec2, type Vec3, dot, len, norm, scale } from '../geometry/vec'
 import { FOCUS, LIT_LIGHTS, bulbMaterial, ghostOf, glowMaterial, MATHEMATICA_LIGHTS, lampMaterial, litMaterial, mathematicaMaterial, outlineMaterial } from '../render/materials'
-import { beginEdit, commit, doc, editing, endEdit, preview, sel, setLifts, setPaths, sizesValid, view, viewpoint, viewResets } from '../useDesign'
+import ViewBar from './ViewBar.vue'
+import { beginEdit, commit, doc, editing, endEdit, exporting, preview, sel, setLifts, setPaths, sizesValid, view, viewpoint, viewResets } from '../useDesign'
 
 const host = ref<HTMLDivElement>()
 
@@ -126,8 +127,9 @@ function updateCopies() {
 function updateDesign() {
   const solid = getSolid(doc.solid), part = doc.parts[0], depth = faceDepth(solid)
   const flat = buildPiece(part, depth)
-  const { position, normal, index, outline: lines } = view.thick && sizesValid.value
-    ? thickPiece(flat, view.thickness / view.edge, contactPoints(solid, doc.symmetry, part), view.joint / view.edge / 2)
+  const { position, normal, index, outline: lines } = (view.thick || exporting.value) && sizesValid.value
+    // Joints are a need of printing, not part of the design: shown only while exporting
+    ? thickPiece(flat, view.thickness / view.edge, exporting.value ? contactPoints(solid, doc.symmetry, part) : [], view.joint / view.edge / 2)
     : { ...flat, outline: boundary(flat.index) }
   const g = design.geometry
   g.dispose()
@@ -514,7 +516,7 @@ onMounted(() => {
   watch(() => [doc.solid, doc.symmetry], updateCopies, { immediate: true })
   watch([
     () => doc.solid, () => doc.symmetry, () => doc.parts,
-    () => view.thick && [view.edge, view.thickness, view.joint],
+    () => (view.thick || exporting.value) && [view.edge, view.thickness, view.joint, exporting.value],
   ], updateDesign, { immediate: true, deep: true })
   watch(() => doc.solid, () => { updateBase(); resetView() }, { immediate: true })
   watch(() => [view.color, view.customColor], updateColor)
@@ -548,6 +550,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <section>
+  <ViewBar />
   <div
     ref="host" class="preview" :class="{ hovered }"
     @pointerdown="onDown" @pointermove="onMove" @pointerup="onUp" @pointercancel="onUp"
@@ -560,12 +564,14 @@ onBeforeUnmount(() => {
         <rect :x="h.at[0] - 4" :y="h.at[1] - 4" width="8" height="8" :rx="h.smooth ? 4 : 0" />
       </g>
     </svg>
-    <p>{{ hint }}</p>
+    <p class="hint">{{ hint }}</p>
   </div>
+  </section>
 </template>
 
 <style scoped>
-.preview { position: relative; overflow: hidden; cursor: grab; touch-action: none; }
+section { display: flex; flex-direction: column; }
+.preview { flex: 1; min-height: 0; position: relative; overflow: hidden; cursor: grab; touch-action: none; }
 .preview:active { cursor: grabbing; }
 .preview.hovered { cursor: move; }
 svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -574,6 +580,5 @@ line { stroke: var(--fg); stroke-dasharray: 2 3; }
 .guide { stroke: var(--muted); stroke-dasharray: none; }
 .selected rect { fill: var(--fg); }
 .behind { opacity: 0.25; }
-p { position: absolute; bottom: 8px; left: 12px; right: 12px; color: var(--muted); pointer-events: none; user-select: none; }
 .preview :deep(canvas) { display: block; }
 </style>

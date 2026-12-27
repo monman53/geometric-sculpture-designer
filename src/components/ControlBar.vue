@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import type { SolidId } from '../geometry/solids'
 import type { SymmetryId } from '../geometry/symmetry'
-import { type CameraType, type ColorMode, doc, setSolid, setSymmetry, sides, view, viewResets } from '../useDesign'
+import { type ColorMode, RANGES, doc, setSolid, setSymmetry, sides, view } from '../useDesign'
 
 const SOLIDS: [SolidId, string][] = [
   ['tetra', 'Tetrahedron'], ['cube', 'Cube'], ['octa', 'Octahedron'],
@@ -11,7 +11,6 @@ const SOLIDS: [SolidId, string][] = [
 const COLORS: [ColorMode, string][] = [
   ['mathematica', 'Mathematica'], ['focus', 'Focus'], ['opaque', 'Focus, opaque'], ['lamp', 'Lamp'], ['faces', 'Faces'], ['custom', 'Custom'],
 ]
-const otherCamera = computed<CameraType>(() => (view.camera === 'perspective' ? 'orthographic' : 'perspective'))
 const symmetries = computed<[SymmetryId, string][]>(() => [
   ['rotation', `${sides.value}-fold`], ['mirror', `${sides.value}-fold + mirror`],
 ])
@@ -21,45 +20,37 @@ const symmetry = computed({ get: () => doc.symmetry, set: setSymmetry })
 
 <template>
   <div class="bar">
-    <label>Solid
+    <label title="Solid"><span>Solid</span>
       <select v-model="solid">
         <option v-for="[id, name] in SOLIDS" :key="id" :value="id">{{ name }}</option>
       </select>
     </label>
-    <label>Symmetry
+    <label title="Symmetry"><span>Symmetry</span>
       <select v-model="symmetry">
         <option v-for="[id, name] in symmetries" :key="id" :value="id">{{ name }}</option>
       </select>
     </label>
-    <label>Color
+    <label title="Color"><span>Color</span>
       <select v-model="view.color">
         <option v-for="[id, name] in COLORS" :key="id" :value="id">{{ name }}</option>
       </select>
       <input v-if="view.color === 'custom'" v-model="view.customColor" type="color" aria-label="Custom color" />
     </label>
-    <label title="Switch to the Focus colors while editing"><input v-model="view.autoFocus" type="checkbox" :disabled="view.color === 'focus' || view.color === 'opaque'" /> Auto focus</label>
-    <button :title="`Switch the camera to ${otherCamera}`" @click="view.camera = otherCamera">{{ view.camera }}</button>
-    <button class="plain" title="Put rotation, position and zoom of both panes back" @click="viewResets++">Reset view</button>
-    <label><input v-model="view.shadow" type="checkbox" /> Shadow</label>
-    <label><input v-model="view.outline" type="checkbox" /> Outline</label>
-    <label><input v-model="view.base" type="checkbox" /> Base</label>
-    <label title="Points in the preview that raise and lower the piece"><input v-model="view.points" type="checkbox" /> Points</label>
+    <span class="thick" title="Show the pieces with a thickness">
+      <label><input v-model="view.thick" type="checkbox" /> Thick</label>
+      <input v-model.number="view.thickness" type="range" aria-label="Thickness in mm" :min="RANGES.thickness[0]" :max="RANGES.thickness[1]" step="0.2" @input="view.thick = true" />
+      <output>{{ Number(view.thickness).toFixed(1) }} mm</output>
+    </span>
   </div>
 </template>
 
 <style scoped>
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
-label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
-select {
-  font: inherit; color: var(--fg); background: var(--bg);
-  border: 1px solid var(--line); border-radius: 3px; padding: 3px 4px;
-}
-button {
-  font: inherit; color: var(--fg); background: none; cursor: pointer; text-transform: capitalize;
-  min-width: 96px; border: 1px solid var(--line); border-radius: 3px; padding: 3px 6px;
-}
-.plain { min-width: 0; text-transform: none; }
-button:hover { border-color: var(--muted); }
-input { accent-color: var(--fg); }
+.bar, label, .thick { display: flex; align-items: center; gap: 6px; }
+.bar { gap: 16px; }
+label, output { color: var(--muted); }
+input[type='range'] { width: 110px; }
+output { width: 52px; }
 input[type='color'] { width: 28px; height: 24px; padding: 0; border: 1px solid var(--line); background: none; }
+/* The choices speak for themselves */
+@media (max-width: 1200px) { label span { display: none; } .bar { gap: 8px; } }
 </style>

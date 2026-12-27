@@ -45,16 +45,20 @@ const copyLink = () => attempt(() => navigator.clipboard.writeText(link.value), 
 </script>
 
 <template>
-  <button title="Picture and link of what the left pane shows" @click="open">Share</button>
+  <button class="share" title="Share a picture or a link" aria-label="Share" @click="open">
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 10V1.5M5 4.2 8 1.5l3 2.7M4.5 7H3v7.5h10V7h-1.5" />
+    </svg>
+  </button>
   <dialog ref="dialog" aria-label="Share" @close="closed" @click.self="dialog!.close()">
-    <div>
+    <div class="sheet">
       <img v-if="src" :src="src" alt="The picture to share" />
       <nav>
         <button v-if="canShare" @click="share">Share…</button>
         <button v-if="canCopyImage" @click="copyImage">Copy image</button>
-        <a :href="src" :download="`${NAME}.png`">Save image</a>
+        <a class="button" :href="src" :download="`${NAME}.png`">Save image</a>
         <button @click="copyLink">Copy link</button>
-        <a :href="post" target="_blank" rel="noopener">Post on X</a>
+        <a class="button" :href="post" target="_blank" rel="noopener">Post on X</a>
         <button class="close" @click="dialog!.close()">Close</button>
       </nav>
       <p>{{ note || 'The link opens this design. To show the picture in a post, attach it yourself.' }}</p>
@@ -63,20 +67,10 @@ const copyLink = () => attempt(() => navigator.clipboard.writeText(link.value), 
 </template>
 
 <style scoped>
-button, a {
-  font: inherit; color: var(--fg); background: var(--bg); text-decoration: none; cursor: pointer;
-  border: 1px solid var(--line); border-radius: 3px; padding: 3px 6px;
-}
-button:hover, a:hover { border-color: var(--muted); }
-dialog {
-  margin: auto; padding: 0; color: var(--fg); background: var(--bg);
-  border: 1px solid var(--line); border-radius: 3px;
-}
-dialog::backdrop { background: rgb(0 0 0 / 0.4); }
-div { display: grid; gap: 10px; padding: 12px; width: min(480px, 90vw); }
+.share { display: flex; margin-left: auto; padding: 3px 6px; }
+.sheet { width: min(480px, 90vw); }
 img { width: 100%; max-height: 60vh; object-fit: contain; border: 1px solid var(--line); }
 nav { display: flex; flex-wrap: wrap; gap: 6px; }
-nav a { margin: 0; }
 .close { margin-left: auto; }
 p { color: var(--muted); }
 </style>
